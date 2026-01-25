@@ -2,6 +2,8 @@
 
 A modern, open-source internal URL shortener service for teams. Create memorable shortlinks like `go/meet` or `go/jira` that are easy to share and type.
 
+![Open GoLinks Dashboard](assets/open-golinks-dashboard.png)
+
 **Features:**
 - 🎨 Spotlight-style command palette interface
 - ⌨️ Keyboard-first design (Cmd+K / Ctrl+K)
@@ -9,8 +11,6 @@ A modern, open-source internal URL shortener service for teams. Create memorable
 - 📥 Export/Import links (CSV & JSON)
 - 🔍 Real-time search
 - 🐳 Docker-ready deployment
-
-![Open GoLinks Dashboard](client/spotlight.png)
 
 ## Quick Start
 
