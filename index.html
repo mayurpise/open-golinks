@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open GoLinks — Get There Instantly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0c0a09;
+            --bg-secondary: #1c1917;
+            --bg-tertiary: #292524;
+            --accent-orange: #f97316;
+            --accent-amber: #fbbf24;
+            --accent-lime: #a3e635;
+            --accent-sky: #38bdf8;
+            --text-primary: #fafaf9;
+            --text-secondary: #a8a29e;
+            --text-muted: #78716c;
+            --border: #44403c;
+            --glow-orange: rgba(249, 115, 22, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse at 40% 30%, var(--glow-orange) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 70%, rgba(163, 230, 53, 0.08) 0%, transparent 40%);
+            animation: drift 20s ease-in-out infinite;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-2%, 2%) rotate(1deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--accent-orange);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3.5rem, 10vw, 7rem);
+            font-weight: 400;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease-out 0.1s both;
+        }
+
+        h1 span {
+            font-style: italic;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .tagline code {
+            background: var(--bg-tertiary);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.3rem;
+            color: var(--accent-lime);
+            border: 1px solid var(--border);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Command palette preview */
+        .command-preview {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            max-width: 500px;
+            margin: 2rem auto;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .command-input {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .command-input .icon {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .command-input input {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+        }
+
+        .command-input input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .command-input .kbd {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .command-input .kbd span {
+            background: var(--bg-primary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .command-results {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .command-result {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .command-result:hover, .command-result.active {
+            background: var(--bg-tertiary);
+        }
+
+        .command-result .keyword {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-orange);
+            min-width: 80px;
+        }
+
+        .command-result .url {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .command-result .hits {
+            margin-left: auto;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-primary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            animation: fadeInUp 0.8s ease-out 0.5s both;
+        }
+
+        .scroll-indicator .arrow {
+            width: 24px;
+            height: 40px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .scroll-indicator .arrow::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 8px;
+            background: var(--accent-orange);
+            border-radius: 2px;
+            animation: scrollBounce 1.5s ease-in-out infinite;
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { top: 8px; opacity: 1; }
+            50% { top: 18px; opacity: 0.3; }
+        }
+
+        /* Main content */
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem 8rem;
+        }
+
+        section {
+            margin-bottom: 6rem;
+        }
+
+        h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 2.5rem;
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent);
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 2.5rem 0 1rem;
+            color: var(--text-primary);
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: var(--accent-amber);
+        }
+
+        /* Features grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-2px);
+        }
+
+        .feature-card .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Tech stack */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 640px) {
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tech-card {
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .tech-card h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tech-card.frontend h4 { color: var(--accent-sky); }
+        .tech-card.backend h4 { color: var(--accent-lime); }
+        .tech-card.database h4 { color: var(--accent-amber); }
+        .tech-card.infra h4 { color: var(--accent-orange); }
+
+        .tech-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tech-tag {
+            padding: 0.4rem 0.75rem;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* API endpoints */
+        .api-table {
+            width: 100%;
+            margin: 2rem 0;
+            border-collapse: collapse;
+        }
+
+        .api-table th,
+        .api-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .api-table th {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+        }
+
+        .api-table th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .api-table th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .api-table td {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .api-method {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .api-method.get {
+            background: rgba(163, 230, 53, 0.15);
+            color: var(--accent-lime);
+        }
+
+        .api-method.post {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-sky);
+        }
+
+        .api-method.delete {
+            background: rgba(251, 113, 133, 0.15);
+            color: #fb7185;
+        }
+
+        .api-endpoint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .code-header {
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .code-header .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-header .dot.red { background: #ef4444; }
+        .code-header .dot.yellow { background: #eab308; }
+        .code-header .dot.green { background: #22c55e; }
+
+        .code-header .filename {
+            margin-left: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        pre {
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: var(--text-secondary);
+        }
+
+        .code-comment { color: var(--text-muted); }
+        .code-keyword { color: #fb7185; }
+        .code-string { color: var(--accent-lime); }
+        .code-file { color: var(--accent-amber); }
+
+        /* Setup steps */
+        .setup-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .setup-step {
+            display: flex;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.3s ease;
+        }
+
+        .setup-step:hover {
+            border-color: var(--accent-orange);
+        }
+
+        .setup-num {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--bg-primary);
+            flex-shrink: 0;
+        }
+
+        .setup-content h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .setup-content p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .setup-content code {
+            font-size: 0.85rem;
+        }
+
+        /* Enterprise deployment */
+        .enterprise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .enterprise-card {
+            padding: 1.25rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .enterprise-card:hover {
+            border-color: var(--accent-lime);
+            transform: translateY(-2px);
+        }
+
+        .enterprise-card .icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .enterprise-card h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .enterprise-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Callout */
+        .callout {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.08), rgba(251, 191, 36, 0.05));
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+
+        .callout-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--accent-orange);
+        }
+
+        .callout p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* How it works */
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 2.5rem 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+        }
+
+        .flow-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .flow-step:hover .flow-icon {
+            transform: translateY(-4px);
+        }
+
+        .flow-icon.create {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(249, 115, 22, 0.05));
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .flow-icon.store {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05));
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .flow-icon.visit {
+            background: linear-gradient(135deg, rgba(163, 230, 53, 0.2), rgba(163, 230, 53, 0.05));
+            border: 1px solid rgba(163, 230, 53, 0.3);
+        }
+
+        .flow-icon.redirect {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.05));
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .flow-step:hover .flow-icon.create { box-shadow: 0 8px 32px rgba(249, 115, 22, 0.2); }
+        .flow-step:hover .flow-icon.store { box-shadow: 0 8px 32px rgba(251, 191, 36, 0.2); }
+        .flow-step:hover .flow-icon.visit { box-shadow: 0 8px 32px rgba(163, 230, 53, 0.2); }
+        .flow-step:hover .flow-icon.redirect { box-shadow: 0 8px 32px rgba(56, 189, 248, 0.2); }
+
+        .flow-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .flow-sublabel {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+        }
+
+        /* CTA */
+        .cta-section {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            margin: 4rem 0;
+        }
+
+        .cta-section h2::after {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.75rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(249, 115, 22, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--accent-orange);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .tagline {
+                font-size: 1.1rem;
+            }
+
+            .command-preview {
+                margin: 1.5rem 1rem;
+            }
+
+            .flow-diagram {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            .api-table {
+                font-size: 0.8rem;
+            }
+
+            .api-table th,
+            .api-table td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="badge">Open Source URL Shortener</div>
+            <h1>Get there <span>instantly.</span></h1>
+            <p class="tagline">Create memorable shortlinks like <code>go/meet</code> or <code>go/jira</code> that your entire team can use.</p>
+
+            <!-- Command palette preview -->
+            <div class="command-preview">
+                <div class="command-input">
+                    <span class="icon">🔍</span>
+                    <input type="text" placeholder="Search links..." value="meet" readonly>
+                    <div class="kbd">
+                        <span>⌘</span>
+                        <span>K</span>
+                    </div>
+                </div>
+                <div class="command-results">
+                    <div class="command-result active">
+                        <span class="keyword">go/meet</span>
+                        <span class="url">https://meet.google.com/abc-xyz</span>
+                        <span class="hits">1.2k</span>
+                    </div>
+                    <div class="command-result">
+                        <span class="keyword">go/meeting-notes</span>
+                        <span class="url">https://notion.so/meetings</span>
+                        <span class="hits">342</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="arrow"></div>
+            <span>Explore</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Features -->
+        <section id="features">
+            <h2>Features</h2>
+            <p>Everything you need for internal link management, nothing you don't.</p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="icon">🎨</div>
+                    <h4>Spotlight Interface</h4>
+                    <p>Command palette-style UI for fast navigation and link creation</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">⌨️</div>
+                    <h4>Keyboard First</h4>
+                    <p>Cmd+K / Ctrl+K to open, type to search, enter to go</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h4>Hit Tracking</h4>
+                    <p>See which links your team uses most with built-in analytics</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📥</div>
+                    <h4>Import/Export</h4>
+                    <p>Bulk manage links with CSV and JSON support</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🔍</div>
+                    <h4>Real-time Search</h4>
+                    <p>Instant filtering as you type across all your links</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🐳</div>
+                    <h4>Docker Ready</h4>
+                    <p>One command to deploy with Docker Compose</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works">
+            <h2>How It Works</h2>
+            <p>Simple redirect logic with hit tracking. Nothing complicated.</p>
+
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="flow-icon create">✏️</div>
+                    <div class="flow-label">Create</div>
+                    <div class="flow-sublabel">go/meet → URL</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="flow-icon store">💾</div>
+                    <div class="flow-label">Store</div>
+                    <div class="flow-sublabel">Save to MySQL</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="flow-icon visit">🌐</div>
+                    <div class="flow-label">Visit</div>
+                    <div class="flow-sublabel">go/meet</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="flow-icon redirect">🚀</div>
+                    <div class="flow-label">Redirect</div>
+                    <div class="flow-sublabel">302 + hit++</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section id="quickstart">
+            <h2>Quick Start</h2>
+            <p>Get running in under 2 minutes with Docker.</p>
+
+            <div class="setup-steps">
+                <div class="setup-step">
+                    <div class="setup-num">1</div>
+                    <div class="setup-content">
+                        <h4>Clone the repository</h4>
+                        <p><code>git clone https://github.com/mayurpise/open-golinks.git</code></p>
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="setup-num">2</div>
+                    <div class="setup-content">
+                        <h4>Create environment file</h4>
+                        <p><code>cp .env.example .env</code></p>
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="setup-num">3</div>
+                    <div class="setup-content">
+                        <h4>Bootstrap and start</h4>
+                        <p><code>./setup.sh bootstrap</code></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout">
+                <div class="callout-title">
+                    <span>🎉</span>
+                    That's it!
+                </div>
+                <p>Dashboard at <strong>localhost:3000</strong>, API at <strong>localhost:80</strong>. Start creating links.</p>
+            </div>
+        </section>
+
+        <!-- Tech Stack -->
+        <section id="tech">
+            <h2>Tech Stack</h2>
+            <p>Modern, typed, containerized. Built for reliability.</p>
+
+            <div class="tech-grid">
+                <div class="tech-card frontend">
+                    <h4>⚡ Frontend</h4>
+                    <div class="tech-list">
+                        <span class="tech-tag">React 19</span>
+                        <span class="tech-tag">Vite</span>
+                        <span class="tech-tag">TypeScript</span>
+                        <span class="tech-tag">TailwindCSS v4</span>
+                        <span class="tech-tag">Framer Motion</span>
+                    </div>
+                </div>
+                <div class="tech-card backend">
+                    <h4>🔧 Backend</h4>
+                    <div class="tech-list">
+                        <span class="tech-tag">Node.js 20</span>
+                        <span class="tech-tag">Express</span>
+                        <span class="tech-tag">TypeScript</span>
+                        <span class="tech-tag">TypeORM</span>
+                    </div>
+                </div>
+                <div class="tech-card database">
+                    <h4>🗄️ Database</h4>
+                    <div class="tech-list">
+                        <span class="tech-tag">MySQL 8.0</span>
+                    </div>
+                </div>
+                <div class="tech-card infra">
+                    <h4>🐳 Infrastructure</h4>
+                    <div class="tech-list">
+                        <span class="tech-tag">Docker</span>
+                        <span class="tech-tag">Docker Compose</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Reference -->
+        <section id="api">
+            <h2>API Reference</h2>
+            <p>RESTful endpoints for programmatic access.</p>
+
+            <table class="api-table">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="api-method get">GET</span></td>
+                        <td><span class="api-endpoint">/api/links</span></td>
+                        <td>List/search links (paginated)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="api-method post">POST</span></td>
+                        <td><span class="api-endpoint">/api/links</span></td>
+                        <td>Create a new link</td>
+                    </tr>
+                    <tr>
+                        <td><span class="api-method delete">DELETE</span></td>
+                        <td><span class="api-endpoint">/api/links/:id</span></td>
+                        <td>Delete a link</td>
+                    </tr>
+                    <tr>
+                        <td><span class="api-method get">GET</span></td>
+                        <td><span class="api-endpoint">/api/links/export</span></td>
+                        <td>Export all links (CSV/JSON)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="api-method post">POST</span></td>
+                        <td><span class="api-endpoint">/api/links/import</span></td>
+                        <td>Import links from file</td>
+                    </tr>
+                    <tr>
+                        <td><span class="api-method get">GET</span></td>
+                        <td><span class="api-endpoint">/:keyword</span></td>
+                        <td>Redirect to URL (increments hits)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="dot red"></div>
+                    <div class="dot yellow"></div>
+                    <div class="dot green"></div>
+                    <span class="filename">create-link.sh</span>
+                </div>
+<pre><code><span class="code-keyword">curl</span> -X POST http://localhost:80/api/links \
+  -H <span class="code-string">"Content-Type: application/json"</span> \
+  -d <span class="code-string">'{"keyword": "meet", "url": "https://meet.google.com/abc-xyz"}'</span></code></pre>
+            </div>
+        </section>
+
+        <!-- Enterprise Deployment -->
+        <section id="enterprise">
+            <h2>Enterprise Deployment</h2>
+            <p>Enable <code>go/keyword</code> URLs across your entire organization.</p>
+
+            <div class="enterprise-grid">
+                <div class="enterprise-card">
+                    <div class="icon">🖥️</div>
+                    <h4>Deploy Stack</h4>
+                    <p>Server with static IP inside corporate network</p>
+                </div>
+                <div class="enterprise-card">
+                    <div class="icon">🌐</div>
+                    <h4>Configure DNS</h4>
+                    <p>A record: go → your server IP</p>
+                </div>
+                <div class="enterprise-card">
+                    <div class="icon">🔌</div>
+                    <h4>Port 80</h4>
+                    <p>Map host port 80 to container</p>
+                </div>
+                <div class="enterprise-card">
+                    <div class="icon">🔍</div>
+                    <h4>Search Domain</h4>
+                    <p>Add company domain to DHCP</p>
+                </div>
+            </div>
+
+            <div class="callout">
+                <div class="callout-title">
+                    <span>💡</span>
+                    Pro Tip
+                </div>
+                <p>Add your company domain to employee laptop search domains via DHCP. Users can type just <code>go</code> instead of <code>go.acme.com</code>.</p>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta-section">
+            <h2>Ready to simplify your links?</h2>
+            <p>Open source, self-hosted, and free forever.</p>
+            <div class="cta-buttons">
+                <a href="https://github.com/mayurpise/open-golinks" class="btn btn-primary" target="_blank">
+                    ⭐ Star on GitHub
+                </a>
+                <a href="https://github.com/mayurpise/open-golinks#quick-start" class="btn btn-secondary" target="_blank">
+                    📖 Read the Docs
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Open GoLinks — <a href="https://github.com/mayurpise/open-golinks" target="_blank">View on GitHub</a></p>
+    </footer>
+</body>
+</html>
