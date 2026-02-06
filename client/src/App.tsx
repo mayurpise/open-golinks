@@ -3,8 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { Search, Plus, Trash2, Copy, Sparkles, Command, Download, Upload } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import clsx from "clsx";
-import { twMerge } from "tailwind-merge";
+import { Helmet } from "react-helmet-async";
 
 // --- Types ---
 interface Link {
@@ -43,10 +42,6 @@ const api = axios.create({
 
 // --- Components ---
 
-function cn(...inputs: (string | undefined | null | false)[]) {
-  return twMerge(clsx(inputs));
-}
-
 // 1. Spotlight Search
 function Spotlight({ onSearch }: { onSearch: (q: string) => void }) {
   const [query, setQuery] = useState("");
@@ -63,6 +58,7 @@ function Spotlight({ onSearch }: { onSearch: (q: string) => void }) {
         <input
           autoFocus
           type="text"
+          aria-label="Search links or type a command"
           placeholder="Search links or type a command..."
           className="bg-transparent border-none outline-none text-xl text-white w-full placeholder-gray-500"
           value={query}
@@ -87,7 +83,7 @@ function LinkCard({ link, onDelete }: { link: Link; onDelete: (id: number) => vo
   };
 
   return (
-    <motion.div
+    <motion.article
       layout
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -118,6 +114,7 @@ function LinkCard({ link, onDelete }: { link: Link; onDelete: (id: number) => vo
         </div>
         <button
           onClick={handleCopy}
+          aria-label={`Copy link for ${link.keyword}`}
           className="p-2 hover:bg-gray-700 rounded-lg text-gray-400 hover:text-white transition-colors"
           title="Copy Link"
         >
@@ -125,13 +122,14 @@ function LinkCard({ link, onDelete }: { link: Link; onDelete: (id: number) => vo
         </button>
         <button
           onClick={() => onDelete(link.id)}
+          aria-label={`Delete link ${link.keyword}`}
           className="p-2 hover:bg-red-500/20 rounded-lg text-gray-400 hover:text-red-400 transition-colors"
           title="Delete"
         >
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
 
@@ -141,7 +139,7 @@ function ImportModal({ onClose }: { onClose: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [isImporting, setIsImporting] = useState(false);
-  const [result, setResult] = useState<{ success: number; skipped: number; failed: number; errors: string[] } | null>(null);
+  const [result, setResult] = useState<{ message: string; success: number; skipped: number; failed: number; errors: string[] } | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -369,7 +367,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">
+              <label htmlFor="keyword-input" className="block text-sm font-medium text-gray-400 mb-1">
                 Keyword
               </label>
               <div className="relative">
@@ -377,6 +375,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
                   go/
                 </span>
                 <input
+                  id="keyword-input"
                   type="text"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value.replace(/\s+/g, "-").toLowerCase())}
@@ -388,10 +387,11 @@ function CreateModal({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">
+              <label htmlFor="url-input" className="block text-sm font-medium text-gray-400 mb-1">
                 Target URL
               </label>
               <input
+                id="url-input"
                 type="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
@@ -488,17 +488,21 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-100 font-sans selection:bg-blue-500/30">
-      <div className="max-w-4xl mx-auto px-6 py-20">
+      <Helmet>
+        <title>{search ? `Search results for "${search}" - Open GoLinks` : 'Open GoLinks - Dashboard'}</title>
+        <meta name="description" content={search ? `Search results for ${search} in Open GoLinks.` : 'Manage your internal shortlinks with Open GoLinks.'} />
+      </Helmet>
+      <main className="max-w-4xl mx-auto px-6 py-20">
 
         {/* Header */}
-        <div className="text-center mb-12">
+        <header className="text-center mb-12">
           <h1 className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-500 mb-4 tracking-tight">
             Open GoLinks
           </h1>
           <p className="text-gray-500 text-lg">
            Get there instantly
           </p>
-        </div>
+        </header>
 
         {/* Search */}
         <Spotlight onSearch={setSearch} />
@@ -549,7 +553,7 @@ function App() {
         </div>
 
         {/* List */}
-        <div className="space-y-3">
+        <section className="space-y-3" aria-label="Links List">
           <AnimatePresence>
             {links.map((link) => (
               <LinkCard
@@ -564,8 +568,8 @@ function App() {
               <p>No links found. Create one to get started.</p>
             </div>
           )}
-        </div>
-      </div>
+        </section>
+      </main>
 
       <AnimatePresence>
         {isCreateOpen && <CreateModal onClose={() => setIsCreateOpen(false)} />}

@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
@@ -10,7 +11,17 @@ import { Link } from './entities/Link';
 dotenv.config();
 
 const app = express();
+app.use(compression());
 const port = process.env.PORT || 8080;
+
+// Security & SEO Headers
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+});
 
 // Rate limiting (exclude import endpoint from strict limits)
 const generalLimiter = rateLimit({
@@ -60,6 +71,28 @@ app.get('/health', async (req, res) => {
     } catch (error) {
         res.status(503).json({ status: 'unhealthy', database: 'disconnected' });
     }
+});
+
+// SEO Endpoints
+app.get('/robots.txt', (req, res) => {
+    res.type('text/plain');
+    const protocol = req.secure ? 'https' : 'http';
+    res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${protocol}://${req.headers.host}/sitemap.xml`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml');
+    const protocol = req.secure ? 'https' : 'http';
+    const domain = `${protocol}://${req.headers.host}`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${domain}/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>`;
+    res.send(xml);
 });
 
 // API Routes
